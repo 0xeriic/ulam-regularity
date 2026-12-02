@@ -33,3 +33,11 @@ Compile with `gcc -O2 -march=native`. Use a 64-bit compiler, because a 32-bit bu
 ## Paper
 
 `paper/` contains the LaTeX source and the PDF.
+
+## License
+
+The code in `src/` is under the MIT License (`LICENSE`). The data in `data/` and the paper in `paper/` are under CC BY 4.0 (`LICENSE-DATA`).
+
+## Citation
+
+Eric Andrei Pupaza Mateica, *Regularity certificates for two-generator Ulam sequences with very long transients*, Zenodo, 2026. https://doi.org/10.5281/zenodo.24740667
