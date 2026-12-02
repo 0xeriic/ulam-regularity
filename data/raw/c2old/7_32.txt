@@ -1,0 +1,1 @@
+7 32 cert2 l=239 p=126753 q=131037 bound=266358 M=476 nE=18 ns=11711: odd=1 q>=2l=1 a<b<2l-2=1 window=1 noeven=1 hard=0 firsthard=0 => VALID

@@ -1,0 +1,2 @@
+7 18 cert2 l=141 p=196513 q=198755 bound=399752 M=280 nE=11 ns=13865: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+7 18 cert2 l=141 p=196511 q=198751 bound=399742 M=280 nE=11 ns=13865: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

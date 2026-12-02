@@ -1,0 +1,10 @@
+U(1 2) up to 20000: 1592 terms, C vs naive.py identical
+U(5 6) up to 20000: 2007 terms, C vs naive.py identical
+U(4 7) up to 20000: 3358 terms, C vs naive.py identical
+U(4 23) up to 20000: 3684 terms, C vs naive.py identical
+U(6 13) up to 20000: 2990 terms, C vs naive.py identical
+U(10 19) up to 20000: 2590 terms, C vs naive.py identical
+U(16 37) up to 20000: 2430 terms, C vs naive.py identical
+U(7 22) up to 20000: 2017 terms, C vs naive.py identical
+U(13 40) up to 20000: 2006 terms, C vs naive.py identical
+U(39 40) up to 20000: 2125 terms, C vs naive.py identical

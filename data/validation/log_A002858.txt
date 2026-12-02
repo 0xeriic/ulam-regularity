@@ -1,0 +1,2 @@
+A002858 b-file: 10000 terms, max 132788
+C generator U(1,2) identical to A002858 b-file

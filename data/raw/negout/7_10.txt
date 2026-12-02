@@ -1,0 +1,2 @@
+7 10 cert2 l=85 p=95587 q=102183 bound=210962 M=168 nE=7 ns=16631: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+7 10 cert2 l=85 p=95585 q=102179 bound=210952 M=168 nE=7 ns=16631: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

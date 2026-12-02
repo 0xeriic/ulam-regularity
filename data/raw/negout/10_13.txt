@@ -1,0 +1,2 @@
+10 13 cert2 l=157 p=5804601 q=5807099 bound=11616696 M=312 nE=7 ns=16785: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+10 13 cert2 l=157 p=5804599 q=5807095 bound=11616686 M=312 nE=7 ns=16785: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

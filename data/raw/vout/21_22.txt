@@ -1,0 +1,1 @@
+21 22 verify l=505 p=33503259 q=33519387: odd=1 q>=2l=1 a<b<2l-2=1 window=1 noeven=1 => VALID

@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{longtable,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\U}{\mathcal{U}}
+\input{numbers.tex}
+
+\title{Regularity certificates for two-generator Ulam sequences\\ with very long transients}
+\author{Eric Andrei Pupaza Mateica\\
+\small EINA, Universidad de Zaragoza\\
+\small ORCID: 0009-0002-7693-8196}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For coprime integers $a<b$, the Ulam sequence $\U(a,b)$ starts with $a,b$ and continues with the least integer that is a sum of two distinct earlier terms in exactly one way. A finite criterion of Hinman, Kuca, Schlesinger and Sheydvasser certifies that $\U(a,b)$ has finitely many even terms, and hence, by a theorem of Finch, that it is regular. They applied it to $27$ pairs with $b\le 20$. We apply the same criterion to all \NPAIRS{} remaining pairs with $b\le 40$ for which Finch conjectured finitely many even terms, outside the families already settled by Schmerl--Spiegel and Cassaigne--Finch. We certify \NCERT{} of them. For every certified pair we determine the complete set of even terms, which agrees with the number Finch conjectured and, for $a\ge6$, with his explicit list. We also determine the exact minimal period and the exact point where periodicity starts. Many of these transients are very long: the largest starts beyond $10^{12}$, which is far outside the reach of a direct search. We find the certificates by cycle detection on a finite automaton and verify them with a streaming program whose memory use does not depend on the size of the certificate. The remaining \NOPEN{} pairs stay open; for them we give conditional lower bounds on the transient.
+\end{abstract}
+
+\section{Introduction}
+
+Let $a<b$ be positive coprime integers. The \emph{Ulam sequence} $\U(a,b)$ is the increasing sequence whose first two terms are $a$ and $b$, and each of whose later terms is the least integer greater than the previous term that can be written as a sum of two distinct earlier terms in exactly one way. Ulam's original sequence is $\U(1,2)$ (A002858 in~\cite{OEIS}).
+
+A sequence is \emph{regular} if its sequence of consecutive differences is eventually periodic. Finch proved that if $\U(a,b)$ contains only finitely many even terms then it is regular~\cite{Finch92}, and he conjectured exactly when this happens~\cite{FinchConj,FinchPatterns}. He also conjectured the number of even terms: $2+a/2$ if $a\ge6$ is even, $2+b/2$ if $a\ge7$ is odd and $b$ is even, $13$ for $(5,6)$, and $3$ or $4$ for $a=4$~\cite{FinchConj}. Write $e$ for the even generator and $o$ for the odd one. When $a\ge6$ is even, or $a\ge7$ is odd and $b$ is even, Finch's conjecture~\cite{FinchPatterns} in the form stated by Kuca~\cite[Conjecture~5.1]{Kuca} says that the even terms of $\U(a,b)$ are exactly
+\begin{equation}\label{eq:finch}
+  \{\, e+2ok : 0\le k\le e/2 \,\}\ \cup\ \{(2e+4)\,o\},
+\end{equation}
+that is, $2+e/2$ even terms. Kuca~\cite{Kuca} proved that there are at least $1+e/2$ of them. Kuca states the conjecture for all coprime pairs with one even term, but taken literally it fails for $a=2$, for $a=4$ and for $(5,6)$; we use it only in the range above. The cases $a=2$ (Schmerl and Spiegel~\cite{SS}) and $a=4$, $b\equiv 1\pmod 4$ (Cassaigne and Finch~\cite{CF}) are theorems. For $a=4$ the conjectured even terms are $4,\,2b+4,\,4b+4$, plus $4b^2+2b-4$ when $b+1$ is a power of~$2$~\cite{FinchConj,CF}. For $b\equiv 3\pmod 4$ this is still open~\cite{Sheydvasser}.
+
+Hinman, Kuca, Schlesinger and Sheydvasser~\cite{HKSS} reduced the question for a single pair to a finite computation.
+
+\begin{theorem}[{\cite[Theorem~4.1]{HKSS}}]\label{thm:hkss}
+For $k\ge 1$ let $S^l(k)=\bigl(\mathbf 1_{\U(a,b)}(k+2i)\bigr)_{i=0}^{l-2}$. Let $l,a,b$ be positive integers and $p<q$ positive odd integers such that $q\ge 2l$, $a<b<2l-2$, $S^l(p)=S^l(q)$, and $\U(a,b)\cap 2\mathbb Z\cap[2l,3q-p]=\emptyset$. Then $\U(a,b)\cap 2\mathbb Z\cap[2l,\infty)=\emptyset$.
+\end{theorem}
+
+We call such a triple $(l,p,q)$ a \emph{certificate} for $(a,b)$. With it, \cite[Corollary~4.1]{HKSS} proves the regularity of $27$ sequences $\U(a,b)$ with $b\le 20$. Very recently, Gilson~\cite{Gilson} studied the logical complexity of regularity and rigidity statements for Ulam sequences.
+
+\paragraph{Contribution.} We look for certificates for every pair $(a,b)$ with $\gcd(a,b)=1$ and $b\le 40$ that Finch's conjecture predicts to have finitely many even terms, leaving out the pairs with $a=2$, the pairs with $a=4$, $b\equiv1\pmod 4$, and the $27$ pairs of~\cite{HKSS}. This leaves \NPAIRS{} pairs. A direct search like the one in~\cite{HKSS} fails for many of them, because the certificate does not appear until $p$ is in the hundreds of millions or more. We combine two ingredients:
+\begin{enumerate}
+  \item a cycle-detection step that finds, without storing the sequence, the certificate with least $q$ for the chosen $l$, up to the normalisation $p\ge2l+1$ (Section~\ref{sec:find});
+  \item a streaming verifier that checks every hypothesis of Theorem~\ref{thm:hkss} in memory independent of $q$, which makes certificates with $3q-p$ up to $2.1\cdot 10^{12}$ feasible (Section~\ref{sec:verify}).
+\end{enumerate}
+
+\begin{theorem}\label{thm:main}
+For each of the \NCERT{} pairs $(a,b)$ in Table~\ref{tab:cert}, the triple $(l,p,q)$ listed there is a certificate. Hence $\U(a,b)$ has finitely many even terms and is regular. Its even terms are exactly the $|E|$ even terms below $2l$ (listed in Section~\ref{sec:results} and in the data files). For every pair except $(5,6)$ and the pairs with $a=4$, they are the set~\eqref{eq:finch}. Moreover, $\U(a,b)\cap[p,\infty)$ is periodic with minimal period $T$. Except for $(4,23)$, $p$ is the least integer from which this holds; for $(4,23)$ the odd terms are already periodic from $3$ on.
+\end{theorem}
+
+The proof is computational; Sections~\ref{sec:find} and~\ref{sec:verify} describe exactly what is computed. All code and output files are available (see Section~\ref{sec:data}).
+
+\section{The odd terms as an automaton}\label{sec:automaton}
+
+Write $U=\U(a,b)$ and let $E$ be its set of even terms. Every odd $n$ is a sum of two terms of different parities. So if $n>b$ is odd and every even term of $U$ below $n$ lies in $E$, then
+\begin{equation}\label{eq:rule}
+  n\in U \iff \#\{\, e\in E : e<n,\ n-e\in U \,\} = 1 .
+\end{equation}
+Suppose $E$ is finite with maximum $M$. Then for $n>M$ the membership of the odd number $n$ is a fixed function of the $M/2$ bits $\mathbf 1_U(n-2),\mathbf 1_U(n-4),\dots,\mathbf 1_U(n-M)$. The odd part of $U$ is therefore produced by a finite automaton with $2^{M/2}$ states, and it is eventually periodic. The window $S^l(k)$ with $l=M/2+1$ is exactly the state of this automaton after reading position $k+2(l-2)$. Theorem~\ref{thm:hkss} turns a repeated state into a proof that $E$ is complete.
+
+\section{Finding certificates}\label{sec:find}
+
+For a given pair we first compute $U\cap[1,N_0]$ exactly, with $N_0=2\cdot10^6$, using the definition. Let $E_0$ be the even terms found and $M$ their maximum. We set $l=\max(M/2+1,\ \lfloor (b+2)/2\rfloor+1)$, so that $2l>M$ and $b<2l-2$.
+
+Assuming $E=E_0$, we run the automaton~\eqref{eq:rule} from $n=M+3$ and apply Brent's cycle-finding algorithm~\cite{Brent} to its state. The state has $M/2$ bits. It is stored in a circular buffer together with a $64$-bit polynomial rolling hash, and every hash match is confirmed bit by bit. This gives the exact length $\lambda$ of the cycle and the first state $\mu$ that lies on it, without storing the sequence. If $p$ is the first odd number of the window of state $\mu$, then $q=p+2\lambda$ satisfies $S^l(p)=S^l(q)$, and $(l,p,q)$ is the candidate certificate. If this $p$ is smaller than $2l+1$, we replace it by $2l+1$. Theorem~\ref{thm:hkss} does not need this normalisation, and it changes the result only for $(4,23)$.
+
+Until $E=E_0$ is known, this step only proposes a certificate, and its output is used only as input to the verifier of Section~\ref{sec:verify}. Once that verifier accepts, $E=E_0$ is proved and the automaton computes $U$ exactly. The cycle data are then exact facts about $U$, because every state comparison is confirmed bit by bit. Brent's $\lambda$ is the minimal period of the state sequence. Two windows of length $M/2$ starting at positions $\lambda'$ apart agree for all later positions exactly when the bit sequence has period $\lambda'$ there. Hence $\lambda$ is also the minimal eventual period of the odd terms, so $T=2\lambda$ is minimal. Similarly, $\mu$ is the first state equal to the state $\lambda$ steps later. The states $\mu-1$ and $\mu-1+\lambda$ can only differ in their oldest bit, so periodicity fails just before $p$ whenever $\mu>0$. This proves the last claim of Theorem~\ref{thm:main}. For $(4,23)$ we have $\mu=0$, the first possible state.
+
+For the $27$ pairs of~\cite{HKSS}, this procedure reproduces exactly the published triples $(l,p,q)$. For $114$ of the $115$ further pairs whose certificate fits in memory, it reproduces exactly the $(p,q)$ found by an independent hash-based search over the stored sequence up to $N=4\cdot10^8$. The remaining pair is $(4,23)$, whose odd terms are periodic from $n=3$ on; there the hash search returns $p=1$ and our normalisation gives $p=99$, both with the same $q-p$.
+
+\section{Verifying certificates in streaming}\label{sec:verify}
+
+Given $(a,b,l,p,q)$, the verifier works as follows.
+\begin{enumerate}
+  \item It computes $U\cap[1,N_0]$ exactly from the definition, together with $E_0$. It checks that $p,q$ are odd, $0<p<q$, $q\ge 2l$, $a<b<2l-2$, and that no element of $E_0$ lies in $[2l,3q-p]$.
+  \item For $n=N_0+1,\dots,\max(3q-p,\ q+2(l-2))$ it keeps the last $R$ values of $\mathbf 1_U$ in a circular buffer, where $R\ge M+U_{\max}+4$ and $U_{\max}=\min(2^{17},N_0/4)$. In all runs, $N_0=2\cdot10^6$.
+  \begin{itemize}
+    \item If $n$ is odd, it sets $\mathbf 1_U(n)$ by rule~\eqref{eq:rule} with $E_0$.
+    \item If $n$ is even, it looks for two distinct odd terms $u\in U$ with $u\le U_{\max}$ (taken from step~1) such that $n-u\in U$. If it finds them, $n$ has at least two representations $u+(n-u)$ and so $n\notin U$. If it does not, the certificate is rejected.
+  \end{itemize}
+  \item It records $S^l(p)$ and $S^l(q)$ as they go by, and accepts if they are equal.
+\end{enumerate}
+
+\begin{lemma}
+If the verifier accepts, then $(l,p,q)$ is a certificate in the sense of Theorem~\ref{thm:hkss}.
+\end{lemma}
+
+\begin{proof}
+By induction on $n>N_0$ we show that the buffer agrees with $\mathbf 1_U$ and that $U$ has no even term in $(N_0,n]$. Suppose this holds below $n$. Then the even terms of $U$ below $n$ are exactly $E_0$. If $n$ is odd, rule~\eqref{eq:rule} applies and gives the correct value. If $n$ is even, the two representations $u+(n-u)$ found have $u<n-u$, because $n>N_0\ge 4U_{\max}$, and both summands are terms of $U$. So $n$ has at least two representations and $n\notin U$. Hence every hypothesis of Theorem~\ref{thm:hkss} has been checked on the true sequence.
+\end{proof}
+
+The verifier uses $O(R+N_0)$ memory, independent of $q$, and time linear in $3q-p$, at about $10^8$ positions per second per core. In all our runs the search in step~2 never failed for any even $n$.
+
+\paragraph{Validation.} The verifier accepts all $27$ certificates of~\cite[Corollary~4.1]{HKSS}. As a sanity check, for each of these and for the $114$ certificates in our table with $3q-p\le4\cdot10^8$ other than $(4,23)$, it rejects $(l,p,q+2)$ and $(l,p-2,q-2)$; in all $282$ cases the reason is that the windows differ. For the $115$ pairs with $3q-p\le 4\cdot 10^8$, the hash search also produced certificates. These were checked by a second program that stores the whole sequence and tests the hypotheses of Theorem~\ref{thm:hkss} directly. Its streaming part is independent of the verifier, but both use the same generation algorithm. For $(4,23)$ that program checked the certificate $(49,1,29859)$, not the one in the table. The generator agrees with the $10\,000$ terms of A002858 in the OEIS b-file. It also agrees with a direct implementation of the definition, which is written separately in Python, for $10$ pairs up to $2\cdot10^4$. Logs of these checks are included with the data.
+
+\section{Results}\label{sec:results}
+
+Table~\ref{tab:cert} lists the certified pairs. The column $|E|$ is the number of even terms and $M$ the largest one. Since the verifier accepts, $E$ is exactly the set $E_0$ found below $N_0$. For all pairs except $(5,6)$ and $a=4$, $E$ is the set~\eqref{eq:finch}. For $(5,6)$ it is $\{6,16,26,36,80,124,144,172,184,196,238,416,448\}$, with $13$ elements as Finch conjectured. For $a=4$ it is given below.
+
+\input{table_cert.tex}
+
+\paragraph{Long transients.} \NBIG{} of the certified pairs have $p>10^9$. The largest is $(\PMAXA,\PMAXB)$ with $p=\PMAX$. For comparison, the largest $p$ in~\cite[Corollary~4.1]{HKSS} is $5\,804\,601$.
+
+\paragraph{Periods.} For all certified pairs except \NPEREXC{}, the minimal period has the form $T=M\cdot 2^{j}$ with $j\ge0$. We record this as an observation; we have no explanation for it. The exceptions are marked in Table~\ref{tab:cert}. They include all pairs with $a=4$ and $(5,6)$, for which $T$ is not even a multiple of $M$. The longest period is that of $(6,23)$: $T=470\,055\,614\,928$, with $70\,748\,994\,107$ odd terms per period.
+
+\paragraph{Finch's even terms.} For every certified pair except $(5,6)$ and the pairs with $a=4$, the set of even terms is exactly~\eqref{eq:finch}. So Theorem~\ref{thm:main} proves Finch's conjecture~\cite{FinchPatterns},~\cite[Conj.~5.1]{Kuca} for these \NFINCH{} pairs. For $(5,6)$ and for the five pairs with $a=4$, the number of even terms is the one conjectured in~\cite{FinchConj}.
+
+\paragraph{The family $a=4$.} The certified pairs include $(4,b)$ for $b\in\{7,23,27,35,39\}$, all with $b\equiv3\pmod 4$. Their even terms are $4,\,2b+4,\,4b+4$, together with $4b^2+2b-4$ for $b=7$. This agrees with the conjecture of Cassaigne and Finch~\cite{CF}. With $(4,11)$ and $(4,19)$ from~\cite{HKSS}, every $b\equiv3\pmod4$ with $b\le40$ is now settled except $b=15$ and $b=31$. Together with $b=7$, these are the cases with $b+1$ a power of~$2$.
+
+\paragraph{Open pairs.} For the \NOPEN{} pairs in Table~\ref{tab:open}, the exact computation up to $N=4\cdot10^8$ finds the even terms~\eqref{eq:finch} (or $4,2b+4,4b+4,4b^2+2b-4$ when $a=4$ and $b+1$ is a power of $2$), and no other even terms. However, Brent's algorithm finds no cycle within $10^{12}$ automaton steps. In our implementation the tortoise sits at step $2^k-1$ while the hare explores steps $2^k,\dots,2^{k+1}-1$. A cycle is detected at step $2^k-1+\lambda$ as soon as $2^k-1\ge\mu$ and $\lambda\le 2^k$. Taking $k=38$ and $k=39$, no detection within $10^{12}$ steps implies that $\mu\ge 2^{38}$ or $\lambda>2^{38}$, and that $\mu\ge2^{39}$ or $\lambda>10^{12}-2^{39}+1>4.5\cdot10^{11}$. Since the state $\mu$ starts at the odd number $2\mu+3$, the conclusion is conditional on $E_0$ being complete: either the odd terms become periodic only beyond $n\approx 1.1\cdot10^{12}$, or their period exceeds $9\cdot10^{11}$. The run with $10^{12}$ steps also found the cycles of five pairs that had no cycle within $2\cdot10^{11}$ steps; they are included in Table~\ref{tab:cert}.
+
+\input{table_open.tex}
+
+\section{Data and code}\label{sec:data}
+
+The C programs (exact generator and hash search, cycle detection, streaming verifier) and all output files are available at \url{https://github.com/0xeriic/ulam-regularity} and archived at Zenodo, \href{https://doi.org/10.5281/zenodo.24740667}{doi:10.5281/zenodo.24740667}.
+
+\begin{thebibliography}{99}
+\bibitem{Brent} R. P. Brent, An improved Monte Carlo factorization algorithm, \emph{BIT} 20 (1980), 176--184.
+\bibitem{CF} J. Cassaigne and S. R. Finch, A class of 1-additive sequences and quadratic recurrences, \emph{Experiment. Math.} 4 (1995), 49--60.
+\bibitem{FinchConj} S. R. Finch, Conjectures about $s$-additive sequences, \emph{Fibonacci Quart.} 29 (1991), 209--214.
+\bibitem{FinchPatterns} S. R. Finch, Patterns in 1-additive sequences, \emph{Experiment. Math.} 1 (1992), 57--63.
+\bibitem{Finch92} S. R. Finch, On the regularity of certain 1-additive sequences, \emph{J. Combin. Theory Ser. A} 60 (1992), 123--130.
+\bibitem{Gilson} F. Gilson, Arithmetical complexity and absoluteness of rigidity phenomena for Ulam sequences, arXiv:2511.13066 (2025).
+\bibitem{HKSS} J. Hinman, B. Kuca, A. Schlesinger and A. Sheydvasser, The unreasonable rigidity of Ulam sets, arXiv:1711.00145 (2017). Theorem and corollary numbers refer to arXiv version~1.
+\bibitem{Kuca} B. Kuca, Structures in additive sequences, \emph{Acta Arith.} 186 (2018), 273--300; arXiv:1804.09594.
+\bibitem{SS} J. Schmerl and E. Spiegel, The regularity of some 1-additive sequences, \emph{J. Combin. Theory Ser. A} 66 (1994), 172--175.
+\bibitem{Sheydvasser} A. Sheydvasser, The Ulam sequence of linear integer polynomials, \emph{J. Integer Seq.} 24 (2021), Article 21.10.8.
+\bibitem{OEIS} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org}.
+\end{thebibliography}
+
+\end{document}

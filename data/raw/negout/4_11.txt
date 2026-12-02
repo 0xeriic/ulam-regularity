@@ -1,0 +1,2 @@
+4 11 cert2 l=25 p=107 q=1427 bound=4174 M=48 nE=3 ns=24471: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+4 11 cert2 l=25 p=105 q=1423 bound=4164 M=48 nE=3 ns=24471: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

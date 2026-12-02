@@ -1,0 +1,2 @@
+13 14 cert2 l=209 p=1421023 q=1427681 bound=2862020 M=416 nE=9 ns=15272: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+13 14 cert2 l=209 p=1421021 q=1427677 bound=2862010 M=416 nE=9 ns=15272: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

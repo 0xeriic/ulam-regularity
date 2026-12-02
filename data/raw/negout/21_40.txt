@@ -1,0 +1,2 @@
+21 40 cert2 l=883 p=5502133 q=5530359 bound=11088944 M=1764 nE=22 ns=12313: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+21 40 cert2 l=883 p=5502131 q=5530355 bound=11088934 M=1764 nE=22 ns=12313: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

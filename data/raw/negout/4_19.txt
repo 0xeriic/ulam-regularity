@@ -1,0 +1,2 @@
+4 19 cert2 l=41 p=14745 q=17307 bound=37176 M=80 nE=3 ns=18554: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+4 19 cert2 l=41 p=14743 q=17303 bound=37166 M=80 nE=3 ns=18554: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

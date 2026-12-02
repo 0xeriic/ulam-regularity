@@ -1,0 +1,2 @@
+19 36 cert2 l=723 p=8851297 q=8862851 bound=17737256 M=1444 nE=20 ns=12323: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+19 36 cert2 l=723 p=8851295 q=8862847 bound=17737246 M=1444 nE=20 ns=12323: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID

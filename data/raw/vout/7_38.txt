@@ -1,0 +1,1 @@
+7 38 verify l=281 p=48247 q=52727: odd=1 q>=2l=1 a<b<2l-2=1 window=1 noeven=1 => VALID

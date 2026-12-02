@@ -1,0 +1,2 @@
+24 29 cert2 l=755 p=49129703 q=49153833 bound=98331796 M=1508 nE=14 ns=13546: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
+24 29 cert2 l=755 p=49129701 q=49153829 bound=98331786 M=1508 nE=14 ns=13546: odd=1 q>=2l=1 a<b<2l-2=1 window=0 noeven=1 hard=0 firsthard=0 => INVALID
